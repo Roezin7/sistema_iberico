@@ -805,7 +805,7 @@ export async function crearConteo(
 
   // Validar que productos y zonas pertenezcan al negocio.
   const [productos, zonas, pzus] = await Promise.all([
-    prisma.products.findMany({ where: { id: { in: productIds }, negocio_id: negocioId }, select: { id: true, unidad_base: true, contenido_compra: true } }),
+    prisma.products.findMany({ where: { id: { in: productIds }, negocio_id: negocioId }, select: { id: true, name: true, unidad_base: true, contenido_compra: true } }),
     prisma.zonas_inventario.findMany({ where: { id: { in: zonaIds }, negocio_id: negocioId }, select: { id: true } }),
     prisma.product_zone_units.findMany({
       where: { product_id: { in: productIds }, zona_id: { in: zonaIds } },
@@ -830,7 +830,7 @@ export async function crearConteo(
   const lineasPersistidas = lineasInput.map((l) => {
     const factor = factorDe(l.product_id, l.zona_id);
     const producto = productoDe(l.product_id);
-    const presentaciones_json = validarPresentacionesConteo(l, producto?.unidad_base);
+    const presentaciones_json = validarPresentacionesConteo(l, producto?.unidad_base, producto?.name);
     // En modo operativo el usuario siempre captura unidades físicas. El
     // snapshot, sin embargo, conserva la unidad de captura histórica para no
     // romper recetas ni FIFO. Convertimos primero a unidad base y después al

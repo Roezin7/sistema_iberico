@@ -21,4 +21,13 @@ describe('unidades físicas del conteo', () => {
   it('mantiene precisión decimal a cuatro lugares', () => {
     expect(validarPresentacionesConteo({cantidad_base:.56,presentaciones:[botella(.2,2.8)]},'ml')).not.toBeNull();
   });
+  it('acepta el redondeo del navegador en un empate de cuatro decimales', () => {
+    // Caso realista: fracción de una botella de un litro y medio.
+    const unidades = 0.2345679;
+    expect(validarPresentacionesConteo({cantidad_base:351.8518,presentaciones:[botella(unidades,1500)]},'ml')).not.toBeNull();
+    expect(validarPresentacionesConteo({cantidad_base:351.8519,presentaciones:[botella(unidades,1500)]},'ml')).not.toBeNull();
+  });
+  it('sigue rechazando una diferencia real e indica qué producto revisar', () => {
+    expect(() => validarPresentacionesConteo({cantidad_base:351.8517,presentaciones:[botella(.2345679,1500)]},'ml','Refresco')).toThrow(/Refresco: Las unidades/);
+  });
 });
